@@ -1,0 +1,18 @@
+# ঐচ্ছিক: কমান্ড-লাইনে ডিপ্লয় করতে চাইলে। ড্যাশবোর্ড দিয়ে করলে এই ফাইল লাগে না।
+# API কী এখানে লিখো না! কী দাও:  npx wrangler secret put AI_API_KEY
+name = "wbbse-smart-study-proxy"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+AI_PROVIDER = "gemini"            # বা "openai" (OpenAI-সামঞ্জস্যপূর্ণ সেবা)
+AI_MODEL = "এখানে মডেলের নাম দাও"
+ALLOWED_ORIGINS = "https://আপনার-নাম.github.io"
+PER_IP_PER_MIN = "5"
+PER_IP_PER_DAY = "40"
+DAILY_CAP = "1000"
+
+# টেকসই সীমা গোনার জন্য (ঐচ্ছিক): npx wrangler kv namespace create RATE, তারপর id বসাও
+# [[kv_namespaces]]
+# binding = "RATE"
+# id = "..."

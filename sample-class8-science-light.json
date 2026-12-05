@@ -1,0 +1,32 @@
+{
+  "class": 8,
+  "subject": "বিজ্ঞান",
+  "chapter": "নমুনা অধ্যায় ৩",
+  "title": "JSON ইমপোর্টের উদাহরণ (নমুনা কনটেন্ট)",
+  "notes": [
+    {
+      "heading": "ভূমিকা",
+      "content": "এটি শুধু JSON ফরম্যাট বোঝানোর জন্য একটি নমুনা। এটি অফিসিয়াল পাঠ্যবইয়ের অংশ নয়।"
+    }
+  ],
+  "mcq": [
+    {
+      "question": "এটি একটি নমুনা প্রশ্ন। সঠিক উত্তর কোনটি?",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "answer": "Option A",
+      "explanation": "নমুনা ব্যাখ্যা।"
+    }
+  ],
+  "saq": [
+    {
+      "question": "নমুনা সংক্ষিপ্ত প্রশ্ন",
+      "answer": "নমুনা উত্তর"
+    }
+  ],
+  "activities": [
+    {
+      "question": "নমুনা Activity প্রশ্ন",
+      "answer": "নমুনা উত্তর"
+    }
+  ]
+}

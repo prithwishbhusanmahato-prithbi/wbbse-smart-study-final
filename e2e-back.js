@@ -1,0 +1,40 @@
+const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
+const root=process.cwd();const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/json','.svg':'image/svg+xml','.png':'image/png'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);let f=path.join(root,u==='/'?'index.html':u);fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':types[path.extname(f)]||'x'});r.end(d)})}).listen(8772,async()=>{
+ let fails=0;const ok=(c,m)=>{console.log((c?'ok: ':'FAIL: ')+m);if(!c)fails++};
+ const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:800},reducedMotion:'reduce',serviceWorkers:'block'});
+ await ctx.route(/cdnjs|fonts\./,r=>r.abort());const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto('http://localhost:8772/');await p.evaluate(()=>localStorage.setItem('wss.welcomed','true'));await p.reload();await p.waitForSelector('.hero');await p.waitForTimeout(1500);
+ const view=()=>p.evaluate(()=>WSS.app.S.view);const click=async s=>{await p.click(s);await p.waitForTimeout(250)};
+ const hl0=await p.evaluate(()=>history.length);
+ await click('.g-class .cls.g8');await click('[data-a=go][data-v=chapters]');await click('.card.ch');
+ ok(await view()==='chapter','navigated home>class>chapters>chapter');
+ await p.goBack();await p.waitForTimeout(250);ok(await view()==='chapters','phone back button -> chapters');
+ await p.goBack();await p.waitForTimeout(250);ok(await view()==='class','phone back -> class');
+ await p.goForward();await p.waitForTimeout(250);ok(await view()==='class','forward is ignored safely (no jump)');
+ await click('[data-a=back]');ok(await view()==='home','on-screen back button from class -> home (history stays in sync)');
+ ok(await p.evaluate(()=>location.pathname)==='/','still inside the app page');
+ // top-level nav resets history
+ await click('.g-class .cls.g8');await click('[data-a=go][data-v=chapters]');
+ console.log('before tab: H stack depth',await p.evaluate(()=>[WSS.app.S.stack.length,history.state&&history.state.n,history.length]));
+ await click('#nav [data-v=progress]');await p.waitForTimeout(400);
+ console.log('after tab: ',await p.evaluate(()=>[WSS.app.S.view,WSS.app.S.stack.length,history.state&&history.state.n,history.length,location.href]));
+ ok(await view()==='progress','bottom nav to progress');
+ await p.goBack();await p.waitForTimeout(400);
+ ok(await view()==='home','phone back from a bottom-nav tab goes to home first');
+ await p.click('#nav [data-v=bookmarks]');await p.waitForTimeout(400);
+ await p.click('#nav [data-v=progress]');await p.waitForTimeout(400);
+ await p.goBack();await p.waitForTimeout(400);
+ ok(await view()==='home','after switching tabs twice, one back still goes home (no stale history)');
+ ok(await p.evaluate(()=>location.pathname==='/'),'still in app');
+ // keyboard: nav hidden when input focused
+ await p.evaluate(()=>WSS.app.go('home',{},{top:true}));await p.waitForTimeout(400);
+ await p.focus('.card-search input');await p.waitForTimeout(100);
+ ok(await p.evaluate(()=>getComputedStyle(document.getElementById('nav')).display==='none'),'bottom nav hidden while typing');
+ await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(700);
+ ok(await p.evaluate(()=>getComputedStyle(document.getElementById('nav')).display!=='none'),'bottom nav back after typing');
+ ok(await p.evaluate(()=>getComputedStyle(document.documentElement).overscrollBehaviorY==='contain'),'pull-to-refresh disabled (overscroll contain)');
+ ok(await p.evaluate(()=>getComputedStyle(document.querySelector('button')).touchAction==='manipulation'),'touch-action manipulation on buttons');
+ ok(await p.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('.card-search input')).fontSize)>=16),'inputs >=16px (no iOS zoom)');
+ ok(errs.length===0,'no errors '+JSON.stringify(errs));
+ await b.close();srv.close();console.log(fails?'BACK FAILS '+fails:'BACK PASSED');});
